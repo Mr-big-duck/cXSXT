@@ -17,11 +17,41 @@ typedef struct student
 }stu;
 
 stu b[N];
+stu read[N];
 char c[5] = { 0 };
 stu* p = b;
 int a;
 int count =0;
 int xuehao;
+
+
+
+FILE* openfile (const char *word){
+	FILE* p = fopen("students.txt", word);
+	if (p == NULL)
+	{
+		printf("文件打开失败！\n");
+		return NULL;
+	}
+	return p;
+
+}
+
+int  loadstudents(){
+	int txtcount = 0 ;
+	FILE* p = openfile ("r");
+	if (p == NULL){
+		printf ("无文件");
+		return 0;
+	}
+	while (txtcount < N && fscanf (p , "%d %s %s %d %s\n", &read[txtcount].num, read[txtcount].name, read[txtcount].sex, &read[txtcount].age, read[txtcount].remark) == 5){
+		txtcount ++;
+	}
+	fclose (p);
+	return txtcount ;
+
+}
+
 
 void jiemian()
 {
@@ -34,6 +64,7 @@ void jiemian()
 	printf("^^^^^^^^^^^^[4]学生基本信息删除^^^^^^^^^^^^\n");
 	printf("^^^^^^^^^^^^[5]学生基本信息修改^^^^^^^^^^^^\n");
 	printf("^^^^^^^^^^^^[6]学生基本信息查询^^^^^^^^^^^^\n");
+	printf("^^^^^^^^^^^^[7]退出系统^^^^^^^^^^^^^^^^^^^\n");
 	printf("*★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★*\n");
 }
 
@@ -48,7 +79,15 @@ void program_1()
 		scanf_s("%d%s%s%d%s", &b[i].num, b[i].name, (unsigned)sizeof(b[i].name), &b[i].sex, (unsigned)sizeof(b[i].sex), &b[i].age, b[i].remark, (unsigned)sizeof(b[i].remark));
 		printf("学生""%s""信息已保存\n", b[i].name);
 		count ++;
+		printf("是否还要继续输入？（输入是或否）:");
+		scanf_s("%s", c, 5);
+		if (strcmp(c, "是") != 0)
+		{
+			break;
+		}
+		c[0] = '\0';
 	}
+
 }
 
 //列出全部人的信息
@@ -57,16 +96,22 @@ void program_2()
 {
 	system("chcp 65001>nul");
 
+	FILE* p = openfile ("r");
+	if (p == NULL){
+		printf ("无文件");
+		return;
+	}
 
-	FILE* p = fopen("students.txt", "r");
 	char c[10000];
 	printf("本次录入学生的信息：\n");
 	printf("学号 姓名 性别 年龄 备注\n");
-	while (fgets(c, sizeof(c), p) != NULL)
+	while (fgets(c, sizeof(c), p) != NULL)//换行符也被打印
+
 	{
 		printf("%s", c);
 		printf("\n");
 	}
+	fclose(p);
 }
 
 
@@ -75,18 +120,17 @@ void program_3()
 
 {
 	system("chcp 65001>nul");
-	FILE* p = fopen("students.txt", "a");
-	if (p == NULL)
-	{
-		printf("文件打开失败！\n");
-		return;
+	FILE* p = openfile ("a");
+	if (p == NULL){
+		printf ("无文件");
+		return ;
 	}
 	printf("若需一键保存请输入1\n若需保存特定学生请输入2");
 
 	int baocun;
-	scanf("%d" , baocun);
+	scanf("%d" , &baocun);
 	if (baocun==1){
-		for (int i = 0; i <=count ; i++){
+		for (int i = 0; i <count ; i++){
 		fprintf(p, "%d %s %s %d %s\n", b[i].num, b[i].name, b[i].sex, b[i].age, b[i].remark);
 		}
 		printf("学生信息已被保存到“students.txt”\n");
@@ -98,11 +142,7 @@ void program_3()
 		if (xuehao == b[i].num){
 		fprintf(p, "%d %s %s %d %s\n", b[i].num, b[i].name, b[i].sex, b[i].age, b[i].remark);
 		printf("学生信息已被保存到“students.txt”\n");
-		}else {
-			printf ("学号输入错误");
-			return;
 		}
-		
 	}
 
 	}
@@ -110,44 +150,186 @@ void program_3()
 	system("cd");
 }
 
+void program_4_del(){
+	system("chcp 65001>nul");
+	
+
+	int txtcount = loadstudents ();
 
 
+	printf ("请输入要删除的学号：");
+	scanf ("%d" , &xuehao);
+
+	FILE* p = openfile ("w");
+	if (p == NULL){
+		printf ("无文件");
+		return ;
+	}
+
+	for (int i = 0 ; i < txtcount ; i ++){
+		if (xuehao != read [i].num){
+			fprintf (p , "%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+		}
+	}
+
+	fclose (p);
+	printf ("已删除%s的信息" , read[xuehao].name);
+	return;
+}
+
+
+void program_5_modify(){
+	char password[20];
+	int txtcount = loadstudents ();
+	while(1){
+	
+	printf("请输入密码：");
+	scanf_s("%s", password, 20);
+	if (strcmp(password, "qwerty") != 0)
+	{
+		printf("密码错误,请重新输入");
+		continue;
+	}else {
+		break;
+	}
+	}
+	while (1){
+	printf("请输入需修改学生的学号：");
+	scanf ("%d" , &xuehao);
+	for (int i = 0 ; i < txtcount ; i ++){
+		if (xuehao == read [i].num){
+			break;
+		}
+		printf ("文件中没有记载次学号");
+		continue ;
+	}
+	
+
+	for (int i = 0 ; i < txtcount ; i ++){
+		if (xuehao == read [i].num){
+			printf ("请确认/“%d %s %s %d %s/”为您所要修改\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+			printf("输入是或否:");
+			scanf_s("%s", c, 5);
+			if (strcmp(c, "是") == 1){
+				printf ("请输入新的学生数据(学号 名字 性别 年龄 备注)：");
+				FILE* p = openfile ("w");
+				if (p == NULL){
+					printf ("无文件");
+					return ;
+				}
+				for (int i = 0 ; i < txtcount ; i ++){
+					if (xuehao != read [i].num){
+						fprintf (p , "%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+					}else if (xuehao == read [i].num){
+						scanf_s("%d%s%s%d%s", &b[i].num, b[i].name, (unsigned)sizeof(b[i].name), &b[i].sex, (unsigned)sizeof(b[i].sex), &b[i].age, b[i].remark, (unsigned)sizeof(b[i].remark));
+						fprintf (p , "%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+					}
+				}
+				printf ("已完成修改");
+			}
+			else{
+				return ;
+			}
+			c[0] = '\0';
+		}
+	}
+	
+	
+	
+	}
+}
 
 void program_6()
 {
 	system("chcp 65001>nul");
+	
 	int a;
-	char j[7];
-	printf("[1]学号查询");
-	printf("[2]姓名查询");
-	printf("请选择一种方式：");
-	scanf_s("%d", a);
-	if (a == 1)
-	{
-		FILE* p = fopen("students.txt", "r");
-		char c[1000];
-		printf("请输入你要查寻的学号：");
-		scanf_s("%s", j);
-		if (strcmp(fgets(c, 999, p),j) == 0)
-		{
-			printf("%s", c);
-			while (c == '\0') 
-			{
-				break;
-			}
-		}
-	}
-	else if(a==2)
-	{
+	int txtcount = loadstudents ();
 
-	}
-	else
-	{
-		printf("没有这个选项！");
-	}
+
+	while (1){
+		FILE* p = openfile ("r");
+		if (p == NULL){
+			printf ("无文件");
+			return ;
+		}
+		printf("[1]按学号查询");
+		printf("[2]按姓名查询");
+		printf("[3]按性别查询");
+		printf("[4]按年龄查询");
+
+		printf("请选择一种方式：");
+		scanf_s("%d", &a);
+		if (a == 1)
+		{
+
+			printf ("请输入学号：");
+			scanf("%d" , &xuehao);
+			for (int i = 0 ; i < txtcount ; i ++){
+				if (xuehao == read [i].num){
+					printf ("%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+				}
+			}
+			fclose (p);
+			return ;
+		}
+		else if(a==2){
+		
+
+			char Name[15] ;
+
+			printf ("请输入姓名：");
+			scanf("%s" , Name);
+			for (int i = 0 ; i < txtcount ; i ++){
+				if (strcmp(Name , read[i].name) == 0){
+					printf ("%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+				}
+			}
+			fclose (p);
+			return ;
+		}else if (a == 3){
+
+			char Sex[15] ;
+
+			printf ("请输入性别：");
+			scanf("%s" , Sex);
+			for (int i = 0 ; i < txtcount ; i ++){
+				if (strcmp(Sex , read[i].sex) == 0){
+					printf ("%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+				}
+			}
+			fclose (p);
+			return ;
+				
+		}
+
+		else if (a == 4){
+			int Age;
+			printf ("请输入年龄：");
+			scanf("%d" , &Age);
+			for (int i = 0 ; i < txtcount ; i ++){
+				if (Age == read [i].age){
+					printf ("%d %s %s %d %s\n", read[i].num, read[i].name, read[i].sex, read[i].age, read[i].remark);
+				}
+			}
+			fclose (p);
+			return ;
+
+		}else {
+			printf ("输入错误，请重新输入（1~4阿拉伯数字）");
+			continue;
+		}
+}
 }
 
-void modify(){
+
+
+
+
+
+int main(){
+	
+	system("chcp 65001>nul");
 	char password[20];
 	printf("请输入密码：");
 	scanf_s("%s", password, 20);
@@ -156,15 +338,6 @@ void modify(){
 		printf("密码错误,请重新进入系统");
 		return 0;
 	}
-}
-
-
-
-
-int main(){
-	
-	system("chcp 65001>nul");
-	;
 	
 	while (1)
 	{
@@ -176,9 +349,9 @@ int main(){
 		case 1:program_1();break;
 		case 2:program_2();break;
 		case 3:program_3();break;
-		case 4:
-		case 5:
-		case 6:
+		case 4:program_4_del();break;
+		case 5:program_5_modify();break;
+		case 6:program_6();break;
 		case 7:return 0;
 		default: { printf("没有这个编号，请重新输入"); }
 		}
