@@ -57,6 +57,7 @@ void IO(stu b[N]){
 
 	if (fp == NULL){
 		printf ("打开学生信息文件失败");
+		fcolse(fp);
 		return;
 	}
 	
@@ -68,6 +69,8 @@ void IO(stu b[N]){
 		fprintf (fp , "%d%s%s%d%s" ,b[i].num , b[i].name , b[i].sex , b[i].age , b[i].remark);
 		}
 	}
+	fcolse(fp);
+
 }
 
 void delete(){
@@ -75,8 +78,18 @@ void delete(){
 	
 	if (fp == NULL){
 		printf ("打开学生信息文件失败");
+		fclose(fp);
 		return;
+
+	for (int i = 0; i <count; i++){
+        fscanf (fp , "%d %s %s %d %s" ,b[i].num , b[i].name , b[i].sex , b[i].age , b[i].remark);
+    }
+
+	
 	}
+	//写到从txt内读取
+
+
 }
 
 int main()
@@ -106,10 +119,9 @@ int main()
 	case 4:
 	case 5:
 	case 6:
-	case 7:return 0;break;
+	case 7:return 0;
 	default: { printf("没有这个编号，请重新输入"); }
 	}
 }
 }
-
 
